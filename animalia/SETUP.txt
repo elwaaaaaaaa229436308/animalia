@@ -1,0 +1,70 @@
+HerdLink Setup Guide for Kali Linux / Local PHP + MySQL
+=======================================================
+
+REQUIREMENTS:
+- Apache2 with mod_rewrite enabled
+- PHP 7.4+ with PDO MySQL extension
+- MySQL 5.7+ or MariaDB
+
+QUICK SETUP:
+------------
+
+1. Copy files to web directory:
+   sudo cp -r herdlink /var/www/html/
+
+2. Enable Apache mod_rewrite:
+   sudo a2enmod rewrite
+   sudo systemctl restart apache2
+
+3. Create database and import schema:
+   mysql -u root -proot
+   > source /var/www/html/herdlink/database/schema.sql
+   > source /var/www/html/herdlink/database/seed.sql
+   > exit
+
+4. Set permissions:
+   sudo chown -R www-data:www-data /var/www/html/herdlink
+   sudo chmod -R 755 /var/www/html/herdlink
+   sudo chmod -R 777 /var/www/html/herdlink/uploads
+
+5. Configure Apache (optional - for clean URLs):
+   Edit /etc/apache2/sites-available/000-default.conf
+   Add inside <VirtualHost>:
+   
+   <Directory /var/www/html/herdlink>
+       AllowOverride All
+   </Directory>
+
+6. Restart Apache:
+   sudo systemctl restart apache2
+
+7. Access the app:
+   http://localhost/herdlink
+
+DEMO LOGIN:
+-----------
+Email: demo@herdlink.com
+Password: demo123
+
+CONFIG:
+-------
+Edit config/config.php if you need to change:
+- Database password (DB_PASS) - currently set to 'root'
+- Site URL is auto-detected
+
+TROUBLESHOOTING:
+----------------
+
+CSS not loading:
+- Check browser console for 404 errors
+- Verify Apache AllowOverride is set
+- Check file permissions
+
+POST 404 errors:
+- Enable mod_rewrite: sudo a2enmod rewrite
+- Ensure .htaccess is being read (AllowOverride All)
+
+Database errors:
+- Verify MySQL is running: sudo systemctl status mysql
+- Check credentials in config/config.php
+- Ensure database 'herdlink' exists
